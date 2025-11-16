@@ -9,6 +9,12 @@
 <body>
   <div class="container">
     <header>
+      <div class="header-left">
+        <button id="authButton" class="button button-primary button-small" data-signed-in="false">
+          <span class="auth-button-text">Sign in</span>
+          <span class="auth-button-hover">Sign out</span>
+        </button>
+      </div>
       <h1>Job Application Tracker</h1>
       <button id="darkModeToggle" class="dark-mode-toggle" title="Toggle dark mode">
         <svg class="dark-mode-icon icon-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -22,12 +28,6 @@
     </header>
 
     <div id="notification" class="notification hidden"></div>
-
-    <div class="section" id="authSection">
-      <button id="loginButton" class="button button-primary">Sign in with Google</button>
-      <button id="logoutButton" class="button button-secondary hidden">Sign out</button>
-      <p id="authStatus" class="hint">Not signed in</p>
-    </div>
 
     <div class="section">
       <label for="sheetsUrl" class="label">Google Sheets URL</label>
