@@ -1,0 +1,46 @@
+{
+    "manifest_version": 3,
+    "name": "Job Application Tracker",
+    "version": "1.0.0",
+    "description": "Track job applications from LinkedIn, Greenhouse, and Workday",
+    "permissions": [
+      "storage",
+      "tabs",
+      "activeTab",
+      "identity",
+      "scripting"
+    ],
+    "host_permissions": [
+      "https://www.linkedin.com/*",
+      "https://boards.greenhouse.io/*",
+      "https://*.myworkdayjobs.com/*",
+      "https://job-boards.greenhouse.io/*",
+      "https://www.googleapis.com/*"
+    ],
+    "oauth2": {
+      "client_id": "<client_id>.apps.googleusercontent.com",
+      "scopes": [
+        "https://www.googleapis.com/auth/spreadsheets"
+      ]
+    },
+    "background": {
+      "service_worker": "src/background.js",
+      "type": "module"
+    },
+    "content_scripts": [
+      {
+        "matches": [
+          "https://www.linkedin.com/jobs/*",
+          "https://boards.greenhouse.io/*",
+          "https://job-boards.greenhouse.io/*",
+          "https://*.myworkdayjobs.com/*"
+        ],
+        "js": ["src/content.js"],
+        "run_at": "document_idle"
+      }
+    ],
+    "action": {
+      "default_popup": "src/popup.html"
+    }
+  }
+  

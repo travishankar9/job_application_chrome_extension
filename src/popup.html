@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Job Application Tracker</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Job Application Tracker</h1>
+      <button id="darkModeToggle" class="dark-mode-toggle" title="Toggle dark mode">
+        <svg class="dark-mode-icon icon-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" fill="currentColor"/>
+        </svg>
+        <svg class="dark-mode-icon icon-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="12" cy="12" r="5" fill="currentColor"/>
+          <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </button>
+    </header>
+
+    <div id="notification" class="notification hidden"></div>
+
+    <div class="section" id="authSection">
+      <button id="loginButton" class="button button-primary">Sign in with Google</button>
+      <button id="logoutButton" class="button button-secondary hidden">Sign out</button>
+      <p id="authStatus" class="hint">Not signed in</p>
+    </div>
+
+    <div class="section">
+      <label for="sheetsUrl" class="label">Google Sheets URL</label>
+      <div class="input-group">
+        <input 
+          type="text" 
+          id="sheetsUrl" 
+          class="input" 
+          placeholder="https://docs.google.com/spreadsheets/d/YOUR_SHEET_ID/edit"
+        >
+        <button id="saveSheetsUrl" class="button button-secondary">Save</button>
+      </div>
+      <p class="hint">Paste the URL of your Google Sheet</p>
+    </div>
+
+    <div class="fields-grid">
+      <div class="section">
+        <label for="company" class="label">Company</label>
+        <input type="text" id="company" class="input" placeholder="Company name">
+      </div>
+
+      <div class="section">
+        <label for="jobTitle" class="label">Job Title</label>
+        <input type="text" id="jobTitle" class="input" placeholder="Job title">
+      </div>
+    </div>
+
+    <div class="fields-grid">
+      <div class="section">
+        <label for="location" class="label">Location</label>
+        <input type="text" id="location" class="input" placeholder="Location">
+      </div>
+
+      <div class="section">
+        <label for="jobId" class="label">Job ID</label>
+        <input type="text" id="jobId" class="input" placeholder="Job ID">
+      </div>
+    </div>
+
+    <div class="section">
+      <label for="jobUrl" class="label">Job URL</label>
+      <input type="text" id="jobUrl" class="input" placeholder="Job URL">
+    </div>
+
+    <div class="button-group">
+      <button id="refreshData" class="button button-primary">Refresh Data</button>
+      <button id="sendToSheets" class="button button-success">Send to Sheets</button>
+    </div>
+  </div>
+
+  <script type="module" src="popup.js"></script>
+</body>
+</html>
