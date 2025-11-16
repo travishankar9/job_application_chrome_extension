@@ -22,11 +22,18 @@ body {
 
 header {
   margin-bottom: 12px;
-  text-align: center;
   position: relative;
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
 }
 
 header h1 {
@@ -34,13 +41,11 @@ header h1 {
   font-weight: 600;
   color: #2d3748;
   margin-bottom: 0;
+  flex: 1;
+  text-align: center;
 }
 
 .dark-mode-toggle {
-  position: absolute;
-  right: 0;
-  top: 50%;
-  transform: translateY(-50%);
   background: transparent;
   border: none;
   cursor: pointer;
@@ -53,6 +58,7 @@ header h1 {
   width: 32px;
   height: 32px;
   color: #4a5568;
+  flex-shrink: 0;
 }
 
 .dark-mode-toggle:hover {
@@ -126,25 +132,66 @@ body.dark .dark-mode-toggle:hover {
   font-style: italic;
 }
 
-#authSection {
-  text-align: center;
-  padding: 12px;
-  background: #f7fafc;
-  border-radius: 6px;
-  border: 2px solid #e2e8f0;
-  margin-bottom: 12px;
+.button-small {
+  padding: 5px 10px !important;
+  font-size: 11px !important;
+  white-space: nowrap;
+  position: relative;
 }
 
-#authSection .button-group {
-  margin-top: 8px;
-  justify-content: center;
+.auth-button-text,
+.auth-button-hover {
+  transition: opacity 0.2s ease;
+  display: inline-block;
 }
 
-#authStatus {
-  margin-top: 6px;
-  font-style: normal;
-  font-weight: 500;
-  font-size: 11px;
+.auth-button-text {
+  opacity: 1;
+}
+
+.auth-button-hover {
+  opacity: 0;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+/* When signed in: show "Signed in", on hover show "Sign out" */
+#authButton[data-signed-in="true"] .auth-button-text {
+  opacity: 1;
+}
+
+#authButton[data-signed-in="true"]:hover .auth-button-text {
+  opacity: 0;
+}
+
+#authButton[data-signed-in="true"]:hover .auth-button-hover {
+  opacity: 1;
+}
+
+/* When not signed in: hover text stays hidden */
+#authButton[data-signed-in="false"] .auth-button-hover {
+  opacity: 0;
+  display: none;
+}
+
+#authButton[data-signed-in="true"] {
+  background: #48bb78;
+  color: white;
+}
+
+#authButton[data-signed-in="true"]:hover {
+  background: #e53e3e;
+}
+
+body.dark #authButton[data-signed-in="true"] {
+  background: #38a169;
+}
+
+body.dark #authButton[data-signed-in="true"]:hover {
+  background: #c53030;
 }
 
 .input-group {

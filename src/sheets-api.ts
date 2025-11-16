@@ -74,10 +74,7 @@ export async function appendToSheet(
 }
 
 // Ensures headers exist in the sheet
-async function ensureHeaders(
-  sheetId: string,
-  token: string
-): Promise<void> {
+async function ensureHeaders(sheetId: string, token: string): Promise<void> {
   // Check if sheet has data
   const url = `https://sheets.googleapis.com/v4/spreadsheets/${sheetId}/values/Sheet1!A1:F1`;
 
@@ -91,17 +88,21 @@ async function ensureHeaders(
     const data = await response.json();
     // If no headers exist, add them
     if (!data.values || data.values.length === 0) {
-      await updateSheetRange(
-        sheetId,
-        token,
-        "Sheet1!A1:F1",
-        [["Company", "Job Title", "Location", "Job ID", "Date Applied", "Job URL"]]
-      );
+      await updateSheetRange(sheetId, token, "Sheet1!A1:F1", [
+        [
+          "Company",
+          "Job Title",
+          "Location",
+          "Job ID",
+          "Date Applied",
+          "Job URL",
+        ],
+      ]);
     }
   }
 }
 
-// Updates a specific range in the sheet
+// Updates a specific range in the sheet, used to update headers initially
 async function updateSheetRange(
   sheetId: string,
   token: string,

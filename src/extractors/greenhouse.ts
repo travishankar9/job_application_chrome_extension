@@ -1,8 +1,6 @@
 import { JobData } from "../types.js";
 
 export function extract(): JobData {
-  console.log("[Job Tracker] Greenhouse extractor called");
-
   const url = window.location.href;
   const parsedUrl = new URL(url);
 
@@ -11,9 +9,6 @@ export function extract(): JobData {
   const parts = path.split("/").filter(Boolean);
   const jobId = parts[parts.length - 1] || "";
   const company = parts[0] || "";
-
-  console.log("[Job Tracker] Greenhouse - Job ID from URL:", jobId);
-  console.log("[Job Tracker] Greenhouse - Company from URL:", company);
 
   // Try multiple selectors for job title
   const titleSelectors = [
@@ -38,12 +33,6 @@ export function extract(): JobData {
     }
   }
 
-  console.log(
-    "[Job Tracker] Greenhouse - Title element found:",
-    !!titleElement
-  );
-  console.log("[Job Tracker] Greenhouse - Title:", title);
-
   // Try multiple selectors for location
   const locationSelectors = [
     "div.job__location div",
@@ -66,12 +55,6 @@ export function extract(): JobData {
     }
   }
 
-  console.log(
-    "[Job Tracker] Greenhouse - Location element found:",
-    !!locationElement
-  );
-  console.log("[Job Tracker] Greenhouse - Location:", location);
-
   const result: JobData = {
     company: company || "",
     jobTitle: title || "",
@@ -81,6 +64,5 @@ export function extract(): JobData {
     jobUrl: url || "",
   };
 
-  console.log("[Job Tracker] Greenhouse - Final result:", result);
   return result;
 }

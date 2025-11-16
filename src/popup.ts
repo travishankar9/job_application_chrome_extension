@@ -30,10 +30,7 @@ const elements = {
   refreshData: document.getElementById("refreshData") as HTMLButtonElement,
   sendToSheets: document.getElementById("sendToSheets") as HTMLButtonElement,
   notification: document.getElementById("notification") as HTMLDivElement,
-  loginButton: document.getElementById("loginButton") as HTMLButtonElement,
-  logoutButton: document.getElementById("logoutButton") as HTMLButtonElement,
-  authStatus: document.getElementById("authStatus") as HTMLParagraphElement,
-  authSection: document.getElementById("authSection") as HTMLDivElement,
+  authButton: document.getElementById("authButton") as HTMLButtonElement,
   darkModeToggle: document.getElementById(
     "darkModeToggle"
   ) as HTMLButtonElement,
@@ -502,70 +499,100 @@ function validateJobData(data: SheetsData): boolean {
   return true;
 }
 
-// Handles Google OAuth login
-async function handleLogin(): Promise<void> {
-  try {
-    elements.loginButton.disabled = true;
-    elements.loginButton.textContent = "Signing in...";
+// Handles Google OAuth login/logout based on current state
+async function handleAuth(): Promise<void> {
+  // Check button state first - UI state takes precedence
+  const buttonState = elements.authButton.getAttribute("data-signed-in");
+  const isButtonSignedIn = buttonState === "true";
+  
+  // Also check actual auth state
+  const authenticated = await isAuthenticated();
+  
+  // If button shows "Sign in", always try to sign in (ignore cached auth state)
+  // This handles the case where we just signed out but token cache hasn't cleared
+  if (!isButtonSignedIn) {
+    // Sign in
+    try {
+      elements.authButton.disabled = true;
+      const textSpan = elements.authButton.querySelector('.auth-button-text') as HTMLSpanElement;
+      if (textSpan) textSpan.textContent = "Signing in...";
 
-    console.log("Extension ID:", chrome.runtime.id);
-    console.log("Attempting to get auth token...");
+      console.log("Extension ID:", chrome.runtime.id);
+      console.log("Attempting to get auth token...");
 
-    await getAuthToken();
-    await updateAuthUI();
-    showNotification("Successfully signed in!", "success");
-  } catch (error) {
-    const errorMessage =
-      error instanceof Error ? error.message : "Failed to sign in";
-    console.error("Login error:", error);
-    showNotification(errorMessage, "error");
-  } finally {
-    elements.loginButton.disabled = false;
-    elements.loginButton.textContent = "Sign in with Google";
+      await getAuthToken();
+      
+      // Update UI to reflect login state
+      await updateAuthUI();
+      
+      showNotification("Successfully signed in!", "success");
+    } catch (error) {
+      const errorMessage =
+        error instanceof Error ? error.message : "Failed to sign in";
+      console.error("Login error:", error);
+      showNotification(errorMessage, "error");
+      // Update UI to reflect actual auth state
+      await updateAuthUI();
+    } finally {
+      elements.authButton.disabled = false;
+    }
+    return; // Exit early - we signed in
   }
-}
+  
+  // Button shows "Signed in" or we're actually authenticated - sign out
+  if (isButtonSignedIn || authenticated) {
+    // Sign out
+    try {
+      elements.authButton.disabled = true;
+      const hoverText = elements.authButton.querySelector('.auth-button-hover') as HTMLSpanElement;
+      const textSpan = elements.authButton.querySelector('.auth-button-text') as HTMLSpanElement;
+      
+      if (textSpan) textSpan.textContent = "Signing out...";
+      if (hoverText) hoverText.textContent = "";
 
-// Handles Google OAuth logout
-async function handleLogout(): Promise<void> {
-  try {
-    elements.logoutButton.disabled = true;
-    elements.logoutButton.textContent = "Signing out...";
-
-    await removeAuthToken();
-
-    // Force UI update after logout - don't rely on isAuthenticated immediately
-    elements.loginButton.classList.remove("hidden");
-    elements.logoutButton.classList.add("hidden");
-    elements.authStatus.textContent = "Not signed in";
-    elements.authStatus.style.color = "#718096";
-
-    showNotification("Successfully signed out", "success");
-  } catch (error) {
-    showNotification("Failed to sign out", "error");
-    // Still update UI on error
-    elements.loginButton.classList.remove("hidden");
-    elements.logoutButton.classList.add("hidden");
-    elements.authStatus.textContent = "Not signed in";
-    elements.authStatus.style.color = "#718096";
-  } finally {
-    elements.logoutButton.disabled = false;
-    elements.logoutButton.textContent = "Sign out";
+      await removeAuthToken();
+      
+      // Immediately update UI to show signed out state
+      // Don't wait for isAuthenticated() since token cache might delay
+      elements.authButton.setAttribute("data-signed-in", "false");
+      if (textSpan) textSpan.textContent = "Sign in";
+      if (hoverText) hoverText.style.display = "none";
+      
+      showNotification("Successfully signed out", "success");
+    } catch (error) {
+      showNotification("Failed to sign out", "error");
+      // Still update UI on error - force signed out state
+      elements.authButton.setAttribute("data-signed-in", "false");
+      const errorTextSpan = elements.authButton.querySelector('.auth-button-text') as HTMLSpanElement;
+      const errorHoverText = elements.authButton.querySelector('.auth-button-hover') as HTMLSpanElement;
+      if (errorTextSpan) errorTextSpan.textContent = "Sign in";
+      if (errorHoverText) errorHoverText.style.display = "none";
+    } finally {
+      elements.authButton.disabled = false;
+    }
   }
 }
 
 // Updates authentication UI based on current auth status
 async function updateAuthUI(): Promise<void> {
   const authenticated = await isAuthenticated();
+  const textSpan = elements.authButton.querySelector('.auth-button-text') as HTMLSpanElement;
+  const hoverSpan = elements.authButton.querySelector('.auth-button-hover') as HTMLSpanElement;
+  
   if (authenticated) {
-    elements.loginButton.classList.add("hidden");
-    elements.logoutButton.classList.remove("hidden");
-    elements.authStatus.textContent = "Signed in with Google";
-    elements.authStatus.style.color = "#48bb78";
+    elements.authButton.setAttribute("data-signed-in", "true");
+    if (textSpan) textSpan.textContent = "Signed in";
+    if (hoverSpan) {
+      hoverSpan.textContent = "Sign out";
+      hoverSpan.style.display = "inline-block";
+    }
   } else {
-    elements.loginButton.classList.remove("hidden");
-    elements.logoutButton.classList.add("hidden");
-    elements.authStatus.textContent = "Not signed in";
-    elements.authStatus.style.color = "#718096";
+    elements.authButton.setAttribute("data-signed-in", "false");
+    if (textSpan) textSpan.textContent = "Sign in";
+    if (hoverSpan) {
+      hoverSpan.textContent = "Sign out";
+      hoverSpan.style.display = "none";
+    }
   }
 }
 
@@ -675,8 +702,7 @@ function init(): void {
   elements.saveSheetsUrl.addEventListener("click", saveSheetsUrl);
   elements.refreshData.addEventListener("click", refreshData);
   elements.sendToSheets.addEventListener("click", handleSendToSheets);
-  elements.loginButton.addEventListener("click", handleLogin);
-  elements.logoutButton.addEventListener("click", handleLogout);
+  elements.authButton.addEventListener("click", handleAuth);
   elements.darkModeToggle.addEventListener("click", toggleDarkMode);
 
   elements.sheetsUrl.addEventListener("keypress", (e) => {
